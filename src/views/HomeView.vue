@@ -6,6 +6,7 @@ import { useAuthStore } from '../stores/auth'
 
 const authStore = useAuthStore()
 const router = useRouter()
+const formRef = ref<HTMLFormElement | null>(null)
 
 const form = reactive({
   username: '',
@@ -14,7 +15,11 @@ const form = reactive({
 })
 
 function validateForm() {
-  return Boolean(form.username && form.password)
+  if (!formRef.value?.reportValidity()) {
+    return false
+  }
+
+  return Boolean(form.username.trim() && form.password.trim())
 }
 
 async function handleSubmit() {
@@ -46,7 +51,7 @@ async function handleSubmit() {
             <p class="text-gray-600">請登入您的帳號以繼續</p>
           </div>
 
-          <form class="space-y-6" @submit.prevent="handleSubmit">
+          <form ref="formRef" class="space-y-6" @submit.prevent="handleSubmit">
             <div>
               <label for="email" class="mb-2 block text-gray-700">
                 電子郵件
@@ -58,6 +63,7 @@ async function handleSubmit() {
                 <input
                   id="email"
                   v-model="form.username"
+                  required
                   type="email"
                   autocomplete="username"
                   placeholder="your@email.com"
@@ -77,6 +83,7 @@ async function handleSubmit() {
                 <input
                   id="password"
                   v-model="form.password"
+                  required
                   type="password"
                   autocomplete="current-password"
                   placeholder="••••••••"
