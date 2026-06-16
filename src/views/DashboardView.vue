@@ -68,7 +68,7 @@ async function loadAccounts() {
 async function handleLogout() {
   authStore.clearAuth()
   ElMessage.success('已登出')
-  await router.push('/')
+  await router.push({ name: 'login' })
 }
 
 function handleCreateAccount() {
