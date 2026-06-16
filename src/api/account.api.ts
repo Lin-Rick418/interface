@@ -1,36 +1,21 @@
 import http from './http'
 import { type AccountRoleLevel, type AccountStatus } from '../const/account'
+import { type Account, type AccountRecord } from '../types/account'
 
 export type { AccountRoleLevel, AccountStatus }
 
-export interface Account {
-  id: string
-  name: string
-  email: string
-  roleLevel: AccountRoleLevel
-  status: AccountStatus
-  createdAt: string
-}
-
-export interface AccountFormDto {
-  name: string
-  email: string
-  roleLevel: AccountRoleLevel
-  status: AccountStatus
-}
-
 export async function getAccounts() {
-  const { data } = await http.get<Account[]>('/accounts')
+  const { data } = await http.get<AccountRecord[]>('/accounts')
   return data
 }
 
-export async function createAccount(payload: AccountFormDto) {
-  const { data } = await http.post<Account>('/create-account', payload)
+export async function createAccount(payload: Account) {
+  const { data } = await http.post<AccountRecord>('/create-account', payload)
   return data
 }
 
-export async function updateAccount(id: string, payload: AccountFormDto) {
-  const { data } = await http.patch<Account>(`/update-account/${id}`, payload)
+export async function updateAccount(id: string, payload: Account) {
+  const { data } = await http.patch<AccountRecord>(`/update-account/${id}`, payload)
   return data
 }
 
@@ -39,6 +24,6 @@ export async function deleteAccount(id: string) {
 }
 
 export async function getAccountById(id: string) {
-  const { data } = await http.get<Account>(`/account/${id}`)
+  const { data } = await http.get<AccountRecord>(`/account/${id}`)
   return data
 }

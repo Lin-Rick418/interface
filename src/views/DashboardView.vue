@@ -5,20 +5,18 @@ import {
   getAccounts,
   getAccountById,
   updateAccount,
-  type AccountFormDto,
 } from '../api/account.api'
+import { ROLE_LABEL_MAP } from '../const/account'
 import { useAuthStore } from '../stores/auth'
-import { type AccountView as Account } from '../types/account'
-import { normalizeAccount } from '../utils/account'
+import { type Account, type AccountRecord } from '../types/account'
 
 const authStore = useAuthStore()
 const router = useRouter()
 
 const searchKeyword = ref('')
-const editingAccountId = ref('')
 const isDialogOpen = ref(false)
-const dialogInitialForm = ref<Partial<AccountFormDto>>({})
-const accounts = ref<Account[]>([])
+const selectedAccount = ref<AccountRecord | null>(null)
+const accounts = ref<AccountRecord[]>([])
 
 const filteredAccounts = computed(() => {
   const keyword = searchKeyword.value.trim().toLowerCase()
@@ -28,13 +26,15 @@ const filteredAccounts = computed(() => {
   }
 
   return accounts.value.filter((account) =>
-    [account.name, account.email, account.role].some((field) => field.toLowerCase().includes(keyword)),
+    [account.name, account.email, ROLE_LABEL_MAP[account.roleLevel]].some((field) =>
+      field.toLowerCase().includes(keyword),
+    ),
   )
 })
 
 const summaryCards = computed(() => {
   const total = accounts.value.length
-  const active = accounts.value.filter((account) => account.status === '啟用').length
+  const active = accounts.value.filter((account) => account.status === 'ON').length
 
   return [
     { label: '總帳號數', value: total },
@@ -48,7 +48,7 @@ async function loadAccounts() {
     const data = await getAccounts()
 
     if (Array.isArray(data)) {
-      accounts.value = data.map((account, index) => normalizeAccount(account, index))
+      accounts.value = data
     }
   } catch (error) {
     console.error(error)
@@ -63,20 +63,19 @@ async function handleLogout() {
 }
 
 function handleCreateAccount() {
-  editingAccountId.value = ''
-  dialogInitialForm.value = {}
+  selectedAccount.value = null
   isDialogOpen.value = true
 }
 
 function closeDialog() {
   isDialogOpen.value = false
-  editingAccountId.value = ''
+  selectedAccount.value = null
 }
 
-async function handleDialogSubmit(form: AccountFormDto) {
+async function handleDialogSubmit(form: Account) {
   try {
-    if (editingAccountId.value) {
-      await updateAccount(editingAccountId.value, form)
+    if (selectedAccount.value?.id) {
+      await updateAccount(selectedAccount.value.id, form)
       ElMessage.success('帳號已更新')
     } else {
       await createAccount(form)
@@ -87,20 +86,13 @@ async function handleDialogSubmit(form: AccountFormDto) {
     await loadAccounts()
   } catch (error) {
     console.error(error)
-    ElMessage.error(editingAccountId.value ? '更新帳號失敗，請稍後再試' : '新增帳號失敗，請稍後再試')
+    ElMessage.error(selectedAccount.value?.id ? '更新帳號失敗，請稍後再試' : '新增帳號失敗，請稍後再試')
   }
 }
 
-async function handleEditAccount(account: Account) {
+async function handleEditAccount(account: AccountRecord) {
   try {
-    const accountDetail = await getAccountById(account.id)
-    dialogInitialForm.value = {
-      name: accountDetail.name,
-      email: accountDetail.email,
-      roleLevel: accountDetail.roleLevel,
-      status: accountDetail.status,
-    }
-    editingAccountId.value = account.id
+    selectedAccount.value = await getAccountById(account.id)
     isDialogOpen.value = true
   } catch (error) {
     console.error(error)
@@ -108,7 +100,7 @@ async function handleEditAccount(account: Account) {
   }
 }
 
-async function handleDeleteAccount(account: Account) {
+async function handleDeleteAccount(account: AccountRecord) {
   const confirmed = window.confirm(`確定要刪除「${account.name}」嗎？`)
 
   if (!confirmed) {
@@ -128,8 +120,18 @@ async function handleDeleteAccount(account: Account) {
   }
 }
 
-function statusClass(status: Account['status']) {
-  return status === '啟用' ? 'bg-green-500' : 'bg-gray-400'
+function statusClass(status: AccountRecord['status']) {
+  return status === 'ON' ? 'bg-green-500' : 'bg-gray-400'
+}
+
+function formatDate(value: string) {
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) {
+    return value
+  }
+
+  return date.toISOString().slice(0, 10)
 }
 
 onMounted(() => {
@@ -299,7 +301,7 @@ onMounted(() => {
                   class="mt-1 inline-block rounded-full px-2 py-1 text-white"
                   :class="statusClass(account.status)"
                 >
-                  {{ account.status }}
+                  {{ account.status === 'ON' ? '啟用' : '停用' }}
                 </span>
               </div>
             </div>
@@ -343,7 +345,7 @@ onMounted(() => {
                 <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
                 <circle cx="12" cy="7" r="4" />
               </svg>
-              <span>{{ account.role }}</span>
+              <span>{{ ROLE_LABEL_MAP[account.roleLevel] }}</span>
             </div>
 
             <div class="flex items-center gap-2 text-gray-600">
@@ -365,7 +367,7 @@ onMounted(() => {
                 <rect width="18" height="18" x="3" y="4" rx="2" />
                 <path d="M3 10h18" />
               </svg>
-              <span>{{ account.createdAt }}</span>
+              <span>{{ formatDate(account.createdAt) }}</span>
             </div>
           </div>
 
@@ -429,8 +431,7 @@ onMounted(() => {
 
     <AccountFormDialog
       v-model="isDialogOpen"
-      :editing-id="editingAccountId"
-      :initial-form="dialogInitialForm"
+      :account="selectedAccount"
       @submit="handleDialogSubmit"
     />
   </div>

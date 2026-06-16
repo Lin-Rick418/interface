@@ -1,8 +1,13 @@
-export interface AccountView {
-  id: string
+import { type AccountRoleLevel, type AccountStatus } from '../const/account'
+
+export interface Account {
   name: string
   email: string
-  role: string
+  roleLevel: AccountRoleLevel
+  status: AccountStatus
+}
+
+export interface AccountRecord extends Account {
+  id: string
   createdAt: string
-  status: '啟用' | '停用'
 }

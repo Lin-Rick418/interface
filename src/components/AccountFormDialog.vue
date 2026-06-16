@@ -1,46 +1,44 @@
 <script setup lang="ts">
-import { type AccountFormDto } from '../api/account.api'
 import { ROLE_OPTIONS, STATUS_OPTIONS } from '../const/account'
+import { type Account, type AccountRecord } from '../types/account'
+
+const isOpen = defineModel<boolean>({ default: false })
 
 const props = defineProps<{
-  modelValue: boolean
-  initialForm?: Partial<AccountFormDto>
-  editingId?: string
+  account?: AccountRecord | null
 }>()
 
 const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-  submit: [form: AccountFormDto]
+  submit: [form: Account]
 }>()
 
-const form = reactive<AccountFormDto>({
+const form = reactive<Account>({
   name: '',
   email: '',
   roleLevel: 'USER',
   status: 'ON',
 })
 
-const isEdit = computed(() => !!props.editingId)
+const isEdit = computed(() => !!props.account?.id)
 const title = computed(() => (isEdit.value ? '編輯帳號' : '新增帳號'))
 const submitText = computed(() => (isEdit.value ? '儲存變更' : '新增帳號'))
 
 watch(
-  () => props.modelValue,
+  () => isOpen.value,
   (visible) => {
     if (visible) {
       Object.assign(form, {
-        name: '',
-        email: '',
-        roleLevel: 'USER',
-        status: 'ON',
-        ...props.initialForm,
+        name: props.account?.name ?? '',
+        email: props.account?.email ?? '',
+        roleLevel: props.account?.roleLevel ?? 'USER',
+        status: props.account?.status ?? 'ON',
       })
     }
   },
 )
 
 function close() {
-  emit('update:modelValue', false)
+  isOpen.value = false
 }
 
 function handleSubmit() {
@@ -56,7 +54,7 @@ function handleSubmit() {
     leave-to-class="opacity-0"
   >
     <div
-      v-if="modelValue"
+      v-if="isOpen"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black p-4"
       @click.self="close"
     >
