@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import loginIcon from '../assets/login.svg'
+import lockIcon from '../assets/lock.svg'
+import mailIcon from '../assets/mail.svg'
 import { useAuthStore } from '../stores/auth'
 
 const authStore = useAuthStore()
@@ -7,6 +10,7 @@ const router = useRouter()
 const form = reactive({
   username: '',
   password: '',
+  rememberMe: false,
 })
 
 function validateForm() {
@@ -33,21 +37,9 @@ async function handleSubmit() {
           <div class="mb-8 text-center">
             <div
               class="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-indigo-600"
+              aria-hidden="true"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="h-8 w-8 text-white"
-                aria-hidden="true"
-              >
-                <path d="m10 17 5-5-5-5" />
-                <path d="M15 12H3" />
-                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-              </svg>
+              <img :src="loginIcon" alt="" class="h-8 w-8" />
             </div>
 
             <h1 class="mb-2 text-gray-900">歡迎回來</h1>
@@ -61,19 +53,7 @@ async function handleSubmit() {
               </label>
               <div class="relative">
                 <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="h-5 w-5 text-gray-400"
-                    aria-hidden="true"
-                  >
-                    <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
-                    <rect x="2" y="4" width="20" height="16" rx="2" />
-                  </svg>
+                  <img :src="mailIcon" alt="" class="h-5 w-5" />
                 </div>
                 <input
                   id="email"
@@ -92,19 +72,7 @@ async function handleSubmit() {
               </label>
               <div class="relative">
                 <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="h-5 w-5 text-gray-400"
-                    aria-hidden="true"
-                  >
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
+                  <img :src="lockIcon" alt="" class="h-5 w-5" />
                 </div>
                 <input
                   id="password"
@@ -117,24 +85,29 @@ async function handleSubmit() {
               </div>
             </div>
 
+            <div class="flex items-center justify-between gap-4">
+              <label class="flex items-center text-sm text-gray-700">
+                <input
+                  v-model="form.rememberMe"
+                  type="checkbox"
+                  class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                />
+                <span class="ml-2">記住我</span>
+              </label>
+
+              <a
+                href="/"
+                class="text-indigo-600 transition hover:text-indigo-700"
+              >
+                忘記密碼？
+              </a>
+            </div>
+
             <button
               type="submit"
               class="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-3 text-white transition duration-200 hover:bg-indigo-700"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="h-5 w-5"
-                aria-hidden="true"
-              >
-                <path d="m10 17 5-5-5-5" />
-                <path d="M15 12H3" />
-                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-              </svg>
+              <img :src="loginIcon" alt="" class="h-5 w-5" />
               登入
             </button>
           </form>
@@ -144,6 +117,12 @@ async function handleSubmit() {
           </div>
       </div>
 
+      <p class="mt-6 text-center text-gray-600">
+        還沒有帳號？
+        <a href="/" class="text-indigo-600 transition hover:text-indigo-700">
+          立即註冊
+        </a>
+      </p>
     </div>
   </section>
 </template>

@@ -6,6 +6,15 @@ import {
   getAccountById,
   updateAccount,
 } from '../api/account.api'
+import calendarIcon from '../assets/calendar.svg'
+import deleteIcon from '../assets/delete.svg'
+import editIcon from '../assets/edit.svg'
+import logoutIcon from '../assets/logout.svg'
+import mailIcon from '../assets/mail.svg'
+import plusIcon from '../assets/plus.svg'
+import searchIcon from '../assets/search.svg'
+import userIcon from '../assets/user.svg'
+import usersIcon from '../assets/users.svg'
 import { ROLE_LABEL_MAP } from '../const/account'
 import { useAuthStore } from '../stores/auth'
 import { type Account, type AccountRecord } from '../types/account'
@@ -146,24 +155,7 @@ onMounted(() => {
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div class="flex items-center gap-3">
             <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="h-6 w-6 text-white"
-                aria-hidden="true"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <path d="M16 3.128a4 4 0 0 1 0 7.744" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                <circle cx="9" cy="7" r="4" />
-              </svg>
+              <img :src="usersIcon" alt="" class="h-6 w-6" />
             </div>
 
             <div>
@@ -177,23 +169,7 @@ onMounted(() => {
             class="flex items-center gap-2 rounded-lg px-4 py-2 text-gray-700 transition hover:bg-gray-100 hover:text-gray-900"
             @click="handleLogout"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="h-5 w-5"
-              aria-hidden="true"
-            >
-              <path d="m16 17 5-5-5-5" />
-              <path d="M21 12H9" />
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            </svg>
+            <img :src="logoutIcon" alt="" class="h-5 w-5" />
             <span>登出</span>
           </button>
         </div>
@@ -204,22 +180,7 @@ onMounted(() => {
       <div class="mb-6 flex flex-col gap-4 sm:flex-row">
         <div class="relative flex-1">
           <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="h-5 w-5 text-gray-400"
-              aria-hidden="true"
-            >
-              <path d="m21 21-4.34-4.34" />
-              <circle cx="11" cy="11" r="8" />
-            </svg>
+            <img :src="searchIcon" alt="" class="h-5 w-5" />
           </div>
 
           <input
@@ -235,22 +196,7 @@ onMounted(() => {
           class="flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 py-3 text-white transition duration-200 hover:bg-indigo-700 sm:whitespace-nowrap"
           @click="handleCreateAccount"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="h-5 w-5"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14" />
-            <path d="M12 5v14" />
-          </svg>
+          <img :src="plusIcon" alt="" class="h-5 w-5" />
           新增帳號
         </button>
       </div>
@@ -277,22 +223,7 @@ onMounted(() => {
               <div
                 class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="h-6 w-6"
-                  aria-hidden="true"
-                >
-                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
+                <img :src="userIcon" alt="" class="h-6 w-6" />
               </div>
 
               <div>
@@ -309,64 +240,22 @@ onMounted(() => {
 
           <div class="mb-4 space-y-3">
             <div class="flex items-center gap-2 text-gray-600">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="h-4 w-4"
-                aria-hidden="true"
-              >
-                <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
-                <rect x="2" y="4" width="20" height="16" rx="2" />
-              </svg>
+              <img :src="mailIcon" alt="" class="h-4 w-4" />
               <span class="break-all">{{ account.email }}</span>
             </div>
 
             <div class="flex items-center gap-2 text-gray-600">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+              <img
+                :src="userIcon"
+                alt=""
                 class="h-4 w-4"
-                aria-hidden="true"
-              >
-                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg>
+                style="filter: brightness(0) saturate(100%) invert(36%) sepia(11%) saturate(980%) hue-rotate(182deg) brightness(95%) contrast(88%);"
+              />
               <span>{{ ROLE_LABEL_MAP[account.roleLevel] }}</span>
             </div>
 
             <div class="flex items-center gap-2 text-gray-600">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="h-4 w-4"
-                aria-hidden="true"
-              >
-                <path d="M8 2v4" />
-                <path d="M16 2v4" />
-                <rect width="18" height="18" x="3" y="4" rx="2" />
-                <path d="M3 10h18" />
-              </svg>
+              <img :src="calendarIcon" alt="" class="h-4 w-4" />
               <span>{{ formatDate(account.createdAt) }}</span>
             </div>
           </div>
@@ -377,24 +266,7 @@ onMounted(() => {
               class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-50 px-4 py-2 text-indigo-600 transition hover:bg-indigo-100"
               @click="handleEditAccount(account)"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="h-4 w-4"
-                aria-hidden="true"
-              >
-                <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                <path
-                  d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"
-                />
-              </svg>
+              <img :src="editIcon" alt="" class="h-4 w-4" />
               編輯
             </button>
 
@@ -403,25 +275,7 @@ onMounted(() => {
               class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-red-50 px-4 py-2 text-red-600 transition hover:bg-red-100"
               @click="handleDeleteAccount(account)"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="h-4 w-4"
-                aria-hidden="true"
-              >
-                <path d="M10 11v6" />
-                <path d="M14 11v6" />
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                <path d="M3 6h18" />
-                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-              </svg>
+              <img :src="deleteIcon" alt="" class="h-4 w-4" />
               刪除
             </button>
           </div>
