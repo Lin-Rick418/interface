@@ -43,12 +43,12 @@ npm run preview   # 預覽編譯結果
 ```
 src/
   api/           # HTTP 請求函式（account.api.ts、http.ts）
+  assets/        # svg向量圖
   components/    # 共用元件（GlobalLoading、AccountFormDialog）
   const/         # 常數與型別定義（as const）
   router/        # 路由設定與 navigation guard
   stores/        # Pinia stores（auth、loading）
   types/         # TypeScript interface 定義
-  utils/         # 工具函式（資料正規化等）
   views/         # 頁面元件（HomeView、DashboardView）
 ```
 

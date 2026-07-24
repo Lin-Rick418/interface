@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import DashboardView from '../views/DashboardView.vue'
-import HomeView from '../views/HomeView.vue'
+import LoginView from '../views/LoginView.vue'
 import { useAuthStore } from '../stores/auth'
 import { pinia } from '../stores'
 
@@ -10,8 +10,12 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      name: 'home',
-      component: HomeView,
+      name: 'login',
+      component: LoginView,
+    },
+    {
+      path: '/login',
+      redirect: { name: 'login' },
     },
     {
       path: '/dashboard',
@@ -26,7 +30,7 @@ router.beforeEach((to) => {
   const authStore = useAuthStore(pinia)
 
   if (to.meta.requiresAuth && !authStore.accessToken) {
-    return { name: 'home' }
+    return { name: 'login' }
   }
 })
 

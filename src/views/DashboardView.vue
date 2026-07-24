@@ -5,20 +5,27 @@ import {
   getAccounts,
   getAccountById,
   updateAccount,
-  type AccountFormDto,
 } from '../api/account.api'
+import calendarIcon from '../assets/calendar.svg'
+import deleteIcon from '../assets/delete.svg'
+import editIcon from '../assets/edit.svg'
+import logoutIcon from '../assets/logout.svg'
+import mailIcon from '../assets/mail.svg'
+import plusIcon from '../assets/plus.svg'
+import searchIcon from '../assets/search.svg'
+import userIcon from '../assets/user.svg'
+import usersIcon from '../assets/users.svg'
+import { ROLE_LABEL_MAP } from '../const/account'
 import { useAuthStore } from '../stores/auth'
-import { type AccountView as Account } from '../types/account'
-import { normalizeAccount } from '../utils/account'
+import { type Account, type AccountRecord } from '../types/account'
 
 const authStore = useAuthStore()
 const router = useRouter()
 
 const searchKeyword = ref('')
-const editingAccountId = ref('')
 const isDialogOpen = ref(false)
-const dialogInitialForm = ref<Partial<AccountFormDto>>({})
-const accounts = ref<Account[]>([])
+const selectedAccount = ref<AccountRecord | null>(null)
+const accounts = ref<AccountRecord[]>([])
 
 const filteredAccounts = computed(() => {
   const keyword = searchKeyword.value.trim().toLowerCase()
@@ -28,13 +35,15 @@ const filteredAccounts = computed(() => {
   }
 
   return accounts.value.filter((account) =>
-    [account.name, account.email, account.role].some((field) => field.toLowerCase().includes(keyword)),
+    [account.name, account.email, ROLE_LABEL_MAP[account.roleLevel]].some((field) =>
+      field.toLowerCase().includes(keyword),
+    ),
   )
 })
 
 const summaryCards = computed(() => {
   const total = accounts.value.length
-  const active = accounts.value.filter((account) => account.status === '啟用').length
+  const active = accounts.value.filter((account) => account.status === 'ON').length
 
   return [
     { label: '總帳號數', value: total },
@@ -48,7 +57,7 @@ async function loadAccounts() {
     const data = await getAccounts()
 
     if (Array.isArray(data)) {
-      accounts.value = data.map((account, index) => normalizeAccount(account, index))
+      accounts.value = data
     }
   } catch (error) {
     console.error(error)
@@ -59,24 +68,23 @@ async function loadAccounts() {
 async function handleLogout() {
   authStore.clearAuth()
   ElMessage.success('已登出')
-  await router.push('/')
+  await router.push({ name: 'login' })
 }
 
 function handleCreateAccount() {
-  editingAccountId.value = ''
-  dialogInitialForm.value = {}
+  selectedAccount.value = null
   isDialogOpen.value = true
 }
 
 function closeDialog() {
   isDialogOpen.value = false
-  editingAccountId.value = ''
+  selectedAccount.value = null
 }
 
-async function handleDialogSubmit(form: AccountFormDto) {
+async function handleDialogSubmit(form: Account) {
   try {
-    if (editingAccountId.value) {
-      await updateAccount(editingAccountId.value, form)
+    if (selectedAccount.value?.id) {
+      await updateAccount(selectedAccount.value.id, form)
       ElMessage.success('帳號已更新')
     } else {
       await createAccount(form)
@@ -87,20 +95,13 @@ async function handleDialogSubmit(form: AccountFormDto) {
     await loadAccounts()
   } catch (error) {
     console.error(error)
-    ElMessage.error(editingAccountId.value ? '更新帳號失敗，請稍後再試' : '新增帳號失敗，請稍後再試')
+    ElMessage.error(selectedAccount.value?.id ? '更新帳號失敗，請稍後再試' : '新增帳號失敗，請稍後再試')
   }
 }
 
-async function handleEditAccount(account: Account) {
+async function handleEditAccount(account: AccountRecord) {
   try {
-    const accountDetail = await getAccountById(account.id)
-    dialogInitialForm.value = {
-      name: accountDetail.name,
-      email: accountDetail.email,
-      roleLevel: accountDetail.roleLevel,
-      status: accountDetail.status,
-    }
-    editingAccountId.value = account.id
+    selectedAccount.value = await getAccountById(account.id)
     isDialogOpen.value = true
   } catch (error) {
     console.error(error)
@@ -108,7 +109,7 @@ async function handleEditAccount(account: Account) {
   }
 }
 
-async function handleDeleteAccount(account: Account) {
+async function handleDeleteAccount(account: AccountRecord) {
   const confirmed = window.confirm(`確定要刪除「${account.name}」嗎？`)
 
   if (!confirmed) {
@@ -128,8 +129,18 @@ async function handleDeleteAccount(account: Account) {
   }
 }
 
-function statusClass(status: Account['status']) {
-  return status === '啟用' ? 'bg-green-500' : 'bg-gray-400'
+function statusClass(status: AccountRecord['status']) {
+  return status === 'ON' ? 'bg-green-500' : 'bg-gray-400'
+}
+
+function formatDate(value: string) {
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) {
+    return value
+  }
+
+  return date.toISOString().slice(0, 10)
 }
 
 onMounted(() => {
@@ -144,24 +155,7 @@ onMounted(() => {
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div class="flex items-center gap-3">
             <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="h-6 w-6 text-white"
-                aria-hidden="true"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <path d="M16 3.128a4 4 0 0 1 0 7.744" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                <circle cx="9" cy="7" r="4" />
-              </svg>
+              <img :src="usersIcon" alt="" class="h-6 w-6" />
             </div>
 
             <div>
@@ -175,23 +169,7 @@ onMounted(() => {
             class="flex items-center gap-2 rounded-lg px-4 py-2 text-gray-700 transition hover:bg-gray-100 hover:text-gray-900"
             @click="handleLogout"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="h-5 w-5"
-              aria-hidden="true"
-            >
-              <path d="m16 17 5-5-5-5" />
-              <path d="M21 12H9" />
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            </svg>
+            <img :src="logoutIcon" alt="" class="h-5 w-5" />
             <span>登出</span>
           </button>
         </div>
@@ -202,22 +180,7 @@ onMounted(() => {
       <div class="mb-6 flex flex-col gap-4 sm:flex-row">
         <div class="relative flex-1">
           <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="h-5 w-5 text-gray-400"
-              aria-hidden="true"
-            >
-              <path d="m21 21-4.34-4.34" />
-              <circle cx="11" cy="11" r="8" />
-            </svg>
+            <img :src="searchIcon" alt="" class="h-5 w-5" />
           </div>
 
           <input
@@ -233,22 +196,7 @@ onMounted(() => {
           class="flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 py-3 text-white transition duration-200 hover:bg-indigo-700 sm:whitespace-nowrap"
           @click="handleCreateAccount"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="h-5 w-5"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14" />
-            <path d="M12 5v14" />
-          </svg>
+          <img :src="plusIcon" alt="" class="h-5 w-5" />
           新增帳號
         </button>
       </div>
@@ -275,22 +223,7 @@ onMounted(() => {
               <div
                 class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="h-6 w-6"
-                  aria-hidden="true"
-                >
-                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
+                <img :src="userIcon" alt="" class="h-6 w-6" />
               </div>
 
               <div>
@@ -299,7 +232,7 @@ onMounted(() => {
                   class="mt-1 inline-block rounded-full px-2 py-1 text-white"
                   :class="statusClass(account.status)"
                 >
-                  {{ account.status }}
+                  {{ account.status === 'ON' ? '啟用' : '停用' }}
                 </span>
               </div>
             </div>
@@ -307,65 +240,23 @@ onMounted(() => {
 
           <div class="mb-4 space-y-3">
             <div class="flex items-center gap-2 text-gray-600">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="h-4 w-4"
-                aria-hidden="true"
-              >
-                <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
-                <rect x="2" y="4" width="20" height="16" rx="2" />
-              </svg>
+              <img :src="mailIcon" alt="" class="h-4 w-4" />
               <span class="break-all">{{ account.email }}</span>
             </div>
 
             <div class="flex items-center gap-2 text-gray-600">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+              <img
+                :src="userIcon"
+                alt=""
                 class="h-4 w-4"
-                aria-hidden="true"
-              >
-                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg>
-              <span>{{ account.role }}</span>
+                style="filter: brightness(0) saturate(100%) invert(36%) sepia(11%) saturate(980%) hue-rotate(182deg) brightness(95%) contrast(88%);"
+              />
+              <span>{{ ROLE_LABEL_MAP[account.roleLevel] }}</span>
             </div>
 
             <div class="flex items-center gap-2 text-gray-600">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="h-4 w-4"
-                aria-hidden="true"
-              >
-                <path d="M8 2v4" />
-                <path d="M16 2v4" />
-                <rect width="18" height="18" x="3" y="4" rx="2" />
-                <path d="M3 10h18" />
-              </svg>
-              <span>{{ account.createdAt }}</span>
+              <img :src="calendarIcon" alt="" class="h-4 w-4" />
+              <span>{{ formatDate(account.createdAt) }}</span>
             </div>
           </div>
 
@@ -375,24 +266,7 @@ onMounted(() => {
               class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-50 px-4 py-2 text-indigo-600 transition hover:bg-indigo-100"
               @click="handleEditAccount(account)"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="h-4 w-4"
-                aria-hidden="true"
-              >
-                <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                <path
-                  d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"
-                />
-              </svg>
+              <img :src="editIcon" alt="" class="h-4 w-4" />
               編輯
             </button>
 
@@ -401,25 +275,7 @@ onMounted(() => {
               class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-red-50 px-4 py-2 text-red-600 transition hover:bg-red-100"
               @click="handleDeleteAccount(account)"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="h-4 w-4"
-                aria-hidden="true"
-              >
-                <path d="M10 11v6" />
-                <path d="M14 11v6" />
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                <path d="M3 6h18" />
-                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-              </svg>
+              <img :src="deleteIcon" alt="" class="h-4 w-4" />
               刪除
             </button>
           </div>
@@ -429,8 +285,7 @@ onMounted(() => {
 
     <AccountFormDialog
       v-model="isDialogOpen"
-      :editing-id="editingAccountId"
-      :initial-form="dialogInitialForm"
+      :account="selectedAccount"
       @submit="handleDialogSubmit"
     />
   </div>

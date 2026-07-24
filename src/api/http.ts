@@ -34,7 +34,7 @@ http.interceptors.response.use(
 
     if (error.response?.status === 401) {
       useAuthStore(pinia).clearAuth()
-      router.push({ name: 'home' })
+      router.push({ name: 'login' })
     }
 
     return Promise.reject(error)
